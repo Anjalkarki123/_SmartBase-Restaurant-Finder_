@@ -5,6 +5,13 @@ from flask import Flask, jsonify, request
 from auth import auth
 from saved import saved
 
+from distance import load_cuisine_hierarchy
+
+from cosearch import (
+   get_relaxed_candidates,
+   rank_restaurants
+)
+
 app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY", "smartbase-dev-only-secret")
 app.register_blueprint(auth)
@@ -13,6 +20,7 @@ app.register_blueprint(saved)
 def get_restaurants():
    cuisine = request.args.get("cuisine")
    city = request.args.get("city")
+   state = request.args.get("state")
    min_rating = request.args.get("minRating", default=0, type=float)
    max_price = request.args.get("maxPrice", type=int)
 
@@ -54,6 +62,10 @@ def get_restaurants():
          query += " AND city.name = %s"
          parameters.append(city)
 
+      if state:
+         query += " AND city.state = %s"
+         parameters.append(state)
+
       query += " AND restaurant.rating >= %s"
       parameters.append(min_rating)
 
@@ -78,8 +90,37 @@ def get_restaurants():
       for restaurant in restaurants:
          restaurant["exact"] = True
          restaurant["reasons"] = []
+         restaurant["closeness"] = 1.0
+
+      if len(restaurants) == 0 and cuisine and city and state:
+         with connection.cursor() as cursor:
+            cursor.execute("""
+               SELECT cuisine_id
+               FROM cuisine
+               WHERE name = %s
+            """, (cuisine,))
+
+            selected_cuisine = cursor.fetchone()
+
+         if selected_cuisine is not None:
+            hierarchy = load_cuisine_hierarchy(connection)
+
+            candidates = get_relaxed_candidates(
+               connection,
+               city,
+               state
+            )
+
+            restaurants = rank_restaurants(
+               candidates,
+               selected_cuisine["cuisine_id"],
+               min_rating,
+               max_price,
+               hierarchy
+            )
 
       return jsonify({"results": restaurants})
+   
    finally:
       connection.close()
    

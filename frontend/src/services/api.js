@@ -60,9 +60,10 @@ export async function searchRestaurants(criteria) {
   // Build the query string in the format agreed in API_CONTRACT.md.
   // An empty maxPrice is left out, which means "any price".
   const params = new URLSearchParams({
-    cuisine: criteria.cuisine,
-    city: criteria.city,
-    minRating: criteria.minRating,
+   cuisine: criteria.cuisine,
+   city: criteria.city,
+   state: criteria.state,
+   minRating: criteria.minRating,
   });
   if (criteria.maxPrice !== '') params.set('maxPrice', String(Number(criteria.maxPrice)));
 
