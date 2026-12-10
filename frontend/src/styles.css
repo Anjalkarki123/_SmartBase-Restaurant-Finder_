@@ -113,6 +113,26 @@ button { font: inherit; }
   font: inherit; font-weight: 600; color: var(--ink); cursor: pointer; width: 100%;
 }
 .search-field select:focus-visible { outline-offset: 4px; }
+
+/* Type-to-filter boxes for cuisine and city */
+.combo { position: relative; }
+.combo input {
+  border: 0; background: transparent; padding: 2px 0; margin: 0; width: 100%;
+  font: inherit; font-weight: 600; color: var(--ink);
+}
+.combo input::placeholder { color: var(--faint); font-weight: 400; }
+.combo input:focus-visible { outline: none; }
+.search-field:focus-within { box-shadow: inset 0 0 0 2px var(--green); border-radius: 8px; }
+.combo-list {
+  position: absolute; left: -14px; right: -14px; top: calc(100% + 10px); z-index: 20;
+  list-style: none; margin: 0; padding: 4px; max-height: 260px; overflow-y: auto;
+  background: #FFFFFF; border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgba(27, 31, 36, 0.12);
+}
+.combo-option { padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 15px; }
+.combo-option-active, .combo-option[aria-selected='true'] { background: var(--green-light); }
+.combo-option mark { background: #FAEEDA; color: #633806; border-radius: 2px; padding: 0 1px; }
+.combo-empty { padding: 8px 10px; color: var(--muted); font-size: 14px; }
 .search-field-error label { color: var(--red-text); font-weight: 600; }
 .search-button {
   display: flex; align-items: center; justify-content: center; gap: 8px; flex: none;

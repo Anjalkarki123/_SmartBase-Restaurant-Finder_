@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { cityLabel } from '../config.js';
+import Combobox from './Combobox.jsx';
 
 /*
  * One-row search bar (cuisine, city, Search) with price and rating
@@ -83,34 +84,25 @@ export default function SearchForm({
     onReset();
   }
 
-  const errorProps = (field) => ({
-    'aria-invalid': errors[field] ? 'true' : undefined,
-    'aria-describedby': errors[field] ? `${field}-error` : undefined,
-  });
-
   return (
     <form className="search" onSubmit={handleSubmit} noValidate aria-label="Restaurant search">
       <div className="search-bar">
         <div className={`search-field ${errors.cuisine ? 'search-field-error' : ''}`}>
           <label htmlFor="cuisine">Cuisine</label>
-          <select id="cuisine" ref={fieldRefs.cuisine} value={form.cuisine}
-            onChange={(e) => update('cuisine', e.target.value)} disabled={optionsLoading}
-            {...errorProps('cuisine')}>
-            <option value="">{optionsLoading ? 'Loading…' : 'Choose a cuisine'}</option>
-            {options.cuisines.map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>
+          <Combobox id="cuisine" inputRef={fieldRefs.cuisine} options={options.cuisines}
+            value={form.cuisine} onChange={(value) => update('cuisine', value)}
+            placeholder={optionsLoading ? 'Loading…' : 'Type or choose a cuisine'}
+            disabled={optionsLoading} invalid={Boolean(errors.cuisine)}
+            describedBy={errors.cuisine ? 'cuisine-error' : undefined} />
         </div>
 
         <div className={`search-field ${errors.cityKey ? 'search-field-error' : ''}`}>
           <label htmlFor="city">City</label>
-          <select id="city" ref={fieldRefs.cityKey} value={form.cityKey}
-            onChange={(e) => update('cityKey', e.target.value)} disabled={optionsLoading}
-            {...errorProps('cityKey')}>
-            <option value="">{optionsLoading ? 'Loading…' : 'Choose a city'}</option>
-            {options.cities.map((c) => (
-              <option key={cityLabel(c)} value={cityLabel(c)}>{cityLabel(c)}</option>
-            ))}
-          </select>
+          <Combobox id="city" inputRef={fieldRefs.cityKey} options={options.cities.map(cityLabel)}
+            value={form.cityKey} onChange={(value) => update('cityKey', value)}
+            placeholder={optionsLoading ? 'Loading…' : 'Type or choose a city'}
+            disabled={optionsLoading} invalid={Boolean(errors.cityKey)}
+            describedBy={errors.cityKey ? 'cityKey-error' : undefined} />
         </div>
 
         <button type="submit" className="search-button" disabled={loading || optionsLoading}>
