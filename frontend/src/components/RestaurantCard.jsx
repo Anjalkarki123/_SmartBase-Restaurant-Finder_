@@ -33,7 +33,7 @@ export default function RestaurantCard({ restaurant, saved, onToggleSave }) {
           {formatRating(rating)}
           <span className="visually-hidden"> out of 5</span>
         </span>
-        <span className="card-price">{formatPrice(price)}</span>
+        <span className="card-price"><span className="card-price-label">Price:</span> {formatPrice(price)}</span>
       </div>
 
       {dining && <p className="card-dining">{formatDining(dining)}</p>}
